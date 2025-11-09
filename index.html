@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Formula Reference</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background-color: #f5f5f5;
+        }
+        .container {
+            background-color: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #333;
+            text-align: center;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+        input, textarea, select {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            box-sizing: border-box;
+        }
+        textarea {
+            height: 80px;
+            resize: vertical;
+        }
+        button {
+            background-color: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            width: 100%;
+            font-size: 16px;
+        }
+        button:hover {
+            background-color: #45a049;
+        }
+        .formula-list {
+            margin-top: 30px;
+        }
+        .formula-item {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 4px;
+            background-color: #fafafa;
+        }
+        .formula-item h3 {
+            margin: 0 0 10px 0;
+            color: #333;
+        }
+        .formula-formula {
+            font-family: 'Courier New', monospace;
+            background-color: #f0f0f0;
+            padding: 5px;
+            border-radius: 3px;
+            margin: 5px 0;
+        }
+        .formula-category {
+            display: inline-block;
+            background-color: #e0e0e0;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 12px;
+            margin-bottom: 5px;
+        }
+        .total-value {
+            margin-top: 20px;
+            padding: 15px;
+            background-color: #e8f5e8;
+            border-radius: 4px;
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .loading {
+            text-align: center;
+            color: #666;
+        }
+        .error {
+            color: red;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Math Formula Reference</h1>
+
+        <form id="formulaForm">
+            <div class="form-group">
+                <label for="name">Formula Name:</label>
+                <input type="text" id="name" required>
+            </div>
+
+            <div class="form-group">
+                <label for="formula">Formula (LaTeX or Text):</label>
+                <textarea id="formula" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description:</label>
+                <textarea id="description" required></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="category">Category:</label>
+                <select id="category" required>
+                    <option value="">Select Category</option>
+                    <option value="Algebra">Algebra</option>
+                    <option value="Geometry">Geometry</option>
+                    <option value="Calculus">Calculus</option>
+                    <option value="Trigonometry">Trigonometry</option>
+                    <option value="Statistics">Statistics</option>
+                    <option value="Complex Analysis">Complex Analysis</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <button type="submit">Save Formula</button>
+        </form>
+
+        <div class="formula-list">
+            <h2>Saved Formulas</h2>
+            <div id="formulaList" class="loading">Loading formulas...</div>
+        </div>
+
+        <div class="total-value">
+            Total Formulas: <span id="totalCount">0</span>
+        </div>
+    </div>
+
+    <script type="module">
+        // Import the functions you need from the SDKs you need
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js';
+        import { getFirestore, collection, addDoc, onSnapshot } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js';
+        import { getAuth, signInAnonymously } from 'https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js';
+
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyDcTcTo_Ewu85zN_9aHmTQc2fmn7Ur9VaE",
+            authDomain: "persistence-storage.firebaseapp.com",
+            projectId: "persistence-storage",
+            storageBucket: "persistence-storage.firebasestorage.app",
+            messagingSenderId: "917016406949",
+            appId: "1:917016406949:web:dc550c866315f09275d64c",
+            measurementId: "G-LL0BJC7NXC"
+        };
+
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const db = getFirestore(app);
+        const auth = getAuth(app);
+
+        // Sign in anonymously
+        signInAnonymously(auth)
+            .then(() => {
+                console.log('Signed in anonymously');
+            })
+            .catch((error) => {
+                console.error('Anonymous sign-in failed:', error);
+                document.getElementById('formulaList').innerHTML = '<p class="error">Authentication failed. Check console for details.</p>';
+            });
+
+        const formulaForm = document.getElementById('formulaForm');
+        const formulaList = document.getElementById('formulaList');
+        const totalCount = document.getElementById('totalCount');
+
+        // Add formula
+        formulaForm.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const name = document.getElementById('name').value;
+            const formula = document.getElementById('formula').value;
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+
+            try {
+                await addDoc(collection(db, 'formulas'), {
+                    name,
+                    formula,
+                    description,
+                    category,
+                    createdAt: new Date()
+                });
+
+                formulaForm.reset();
+                alert('Formula saved successfully!');
+            } catch (error) {
+                console.error('Error adding formula:', error);
+                alert('Error saving formula: ' + error.message);
+            }
+        });
+
+        // Listen for real-time updates
+        onSnapshot(collection(db, 'formulas'), (snapshot) => {
+            console.log('Snapshot received, docs count:', snapshot.size);
+            const formulas = [];
+            snapshot.forEach((doc) => {
+                formulas.push({ id: doc.id, ...doc.data() });
+            });
+            console.log('Formulas:', formulas);
+
+            displayFormulas(formulas);
+            updateTotalCount(formulas.length);
+        }, (error) => {
+            console.error('Error listening to formulas:', error);
+            formulaList.innerHTML = '<p class="error">Error loading formulas. Check console for details.</p>';
+        });
+
+        function displayFormulas(formulas) {
+            if (formulas.length === 0) {
+                formulaList.innerHTML = '<p>No formulas saved yet.</p>';
+                return;
+            }
+
+            formulaList.innerHTML = formulas.map(formula => `
+                <div class="formula-item">
+                    <h3>${formula.name}</h3>
+                    <div class="formula-category">${formula.category}</div>
+                    <div class="formula-formula">${formula.formula}</div>
+                    <p>${formula.description}</p>
+                    <small>Created: ${formula.createdAt?.toDate?.()?.toLocaleDateString() || 'N/A'}</small>
+                </div>
+            `).join('');
+        }
+
+        function updateTotalCount(count) {
+            totalCount.textContent = count;
+        }
+    </script>
+</body>
+</html>

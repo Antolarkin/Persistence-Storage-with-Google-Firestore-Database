@@ -1,0 +1,21 @@
+{
+  "name": "math-formula-firestore",
+  "version": "1.0.0",
+  "description": "Persistence storage for math formula references using Google Firestore",
+  "main": "main.js",
+  "scripts": {
+    "start": "node main.js"
+  },
+  "dependencies": {
+    "firebase": "^12.5.0",
+    "firebase-admin": "^11.10.1"
+  },
+  "keywords": [
+    "math",
+    "formulas",
+    "firestore",
+    "firebase"
+  ],
+  "author": "",
+  "license": "MIT"
+}
